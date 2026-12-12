@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fffaf4" />
+  <meta name="description" content="Catálogo de productos con búsqueda, categorías y favoritos." />
+  <title>Vitrina | Catálogo de productos</title>
+  <style>
+    body { margin: 0; background: #fffaf4; color: #302b27; font-family: system-ui, sans-serif; }
+    .startup { max-width: 560px; margin: 12vh auto; padding: 28px; }
+    .startup h1 { font-family: Georgia, serif; color: #91442f; }
+    .startup p { line-height: 1.6; }
+    .startup button { padding: 10px 18px; background: #91442f; color: white; border: 0; border-radius: 8px; cursor: pointer; font: inherit; }
+  </style>
+</head>
+<body>
+  <div id="root"><section class="startup" aria-live="polite"><h1>Vitrina.</h1><p>Iniciando el catálogo...</p><p id="startup-info">Cargando los componentes de React.</p></section></div>
+  <noscript>Activa JavaScript para consultar el catálogo.</noscript>
+  <script>
+    window.showStartupError = function () {
+      const root = document.getElementById('root');
+      root.innerHTML = '<section class="startup" role="alert"><h1>No se pudo iniciar Vitrina</h1><p>Comprueba la conexión a Internet y vuelve a intentarlo. También puedes cerrar esta ventana y abrir <strong>INICIAR_VITRINA.bat</strong> desde la carpeta del proyecto (requiere Node.js).</p><button type="button" onclick="location.reload()">Reintentar</button></section>';
+    };
+    if (location.protocol !== 'file:') {
+      const icon = document.createElement('link');
+      icon.rel = 'icon'; icon.href = './favicon.svg'; document.head.appendChild(icon);
+    }
+    if (location.protocol === 'file:') {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet'; link.href = './src/styles.css'; document.head.appendChild(link);
+      const icon = document.createElement('link');
+      icon.rel = 'icon'; icon.href = './public/favicon.svg'; document.head.appendChild(icon);
+      const libs = [
+        'react@18.3.1/umd/react.production.min.js',
+        'react-dom@18.3.1/umd/react-dom.production.min.js',
+        '@remix-run/router@1.21.0/dist/router.umd.min.js',
+        'react-router@6.28.0/dist/umd/react-router.production.min.js',
+        'react-router-dom@6.28.0/dist/umd/react-router-dom.production.min.js'
+      ];
+      function loadScript(url) {
+        return new Promise(function (resolve, reject) {
+          const script = document.createElement('script');
+          script.src = url;
+          const timer = setTimeout(function () { script.remove(); reject(new Error('Tiempo de espera agotado')); }, 12000);
+          script.onload = function () { clearTimeout(timer); resolve(); };
+          script.onerror = function () { clearTimeout(timer); script.remove(); reject(new Error('No se pudo cargar ' + url)); };
+          document.head.appendChild(script);
+        });
+      }
+      (async function () {
+        try {
+          for (const lib of libs) {
+            try { await loadScript('https://cdn.jsdelivr.net/npm/' + lib); }
+            catch { await loadScript('https://unpkg.com/' + lib); }
+          }
+          if (!window.React || !window.ReactDOM || !window.ReactRouterDOM) throw new Error('Bibliotecas incompletas');
+          await loadScript('./public/direct-app.js');
+        } catch (error) { console.error(error); window.showStartupError(); }
+      })();
+    }
+  </script>
+  <script type="module">
+    if (location.protocol !== 'file:') {
+      import('./src/main.jsx').catch(error => { console.error(error); window.showStartupError(); });
+    }
+  </script>
+</body>
+</html>
